@@ -70,12 +70,7 @@ function addListeners() {
         .addEventListener('click', worryAnimationHandler);
 }
 
-/**
- * Основная функция "Анимастера".
- * Возвращает объект с методами для запуска и конструирования анимаций.
- */
 function animaster() {
-    // элементарные операции
     function _fadeIn(element, duration) {
         element.style.transitionDuration = `${duration}ms`;
         element.classList.remove('hide');
@@ -98,7 +93,6 @@ function animaster() {
         element.style.transform = getTransform(null, ratio);
     }
 
-    // служебные функции сброса
     function resetFadeIn(element) {
         element.classList.remove('show');
         element.classList.add('hide');
@@ -130,7 +124,7 @@ function animaster() {
     const anim = {
         _steps: [],
 
-        // публичные одноразовые анимации на базе шагов
+
         fadeIn(element, duration) {
             return animaster()
                 .addFadeIn(duration)
@@ -285,7 +279,6 @@ function animaster() {
             };
         },
 
-        // сложные анимации на базе add... и play
         moveAndHide(element, duration) {
             return animaster()
                 .addMove((duration * 2) / 5, { x: 100, y: 20 })
