@@ -7,7 +7,9 @@ function addListeners() {
     document.getElementById('fadeInPlay')
         .addEventListener('click', function () {
             const block = document.getElementById('fadeInBlock');
-            animaster().fadeIn(block, 5000);
+            animaster()
+                .addFadeIn(5000)
+                .play(block);
         });
 
     document.getElementById('movePlay')
@@ -22,13 +24,17 @@ function addListeners() {
     document.getElementById('scalePlay')
         .addEventListener('click', function () {
             const block = document.getElementById('scaleBlock');
-            animaster().scale(block, 1000, 1.25);
+            animaster()
+                .addScale(1000, 1.25)
+                .play(block);
         });
 
     document.getElementById('fadeOutPlay')
         .addEventListener('click', function () {
             const block = document.getElementById('fadeOutBlock');
-            animaster().fadeOut(block, 1000);
+            animaster()
+                .addFadeOut(1000)
+                .play(block);
         });
 
     document.getElementById('moveAndHidePlay')
@@ -103,8 +109,8 @@ function animaster() {
             const originalTransition = element.style.transition;
             const hadHideClass = element.classList.contains('hide');
 
-            this.move(element, movementDuration, { x: 100, y: 10 });
-            this.fadeOut(element, hidingDuration);
+            this.addMove(movementDuration, { x: 100, y: 10 }).play(element);
+            this.addFadeOut(hidingDuration).play(element);
 
             element.style.transition = `transform ${movementDuration}ms, opacity ${hidingDuration}ms`;
 
@@ -123,7 +129,7 @@ function animaster() {
         },
         showAndHide: function (element, duration) {
             const segmentDuration = duration / 3;
-            this.fadeIn(element, segmentDuration);
+            this.addFadeIn(segmentDuration).play(element);
             setTimeout(this.fadeOut, segmentDuration, element, segmentDuration);
         },
         heartBeating: function (element, duration=500) {
@@ -132,10 +138,10 @@ function animaster() {
             let turn = 0;
             const interval = setInterval(() => {
                 if (turn === 0){
-                    this.scale(element, duration, bigHeartScale);
+                    this.addScale(duration, bigHeartScale).play(element);
                 }
                 else if (turn === 1){
-                    this.scale(element, duration, smallHeartScale);
+                    this.addScale(duration, smallHeartScale).play(element);
                 }
                 turn = (turn + 1) % 2;
             }, duration);
@@ -169,6 +175,44 @@ function animaster() {
                     element.style.transitionDuration = `${duration}ms`;
                     element.style.transform = getTransform(translation, null);
                     //this.move(element, duration, this.args[0]);
+                }
+            });
+            return this;
+        },
+        addScale: function (duration, ratio) {
+            _steps.push({
+                name: "Scale",
+                duration: duration,
+                args: [ratio],
+                execute: function (element) {
+                    element.style.transitionDuration =  `${duration}ms`;
+                    element.style.transform = getTransform(null, ratio);
+                }
+            });
+            return this;
+        },
+        addFadeOut: function (duration) {
+            _steps.push({
+                name: "FadeOut",
+                duration: duration,
+                args: [],
+                execute: function (element) {
+                    element.style.transitionDuration =  `${duration}ms`;
+                    element.classList.remove('show');
+                    element.classList.add('hide');
+                }
+            });
+            return this;
+        },
+        addFadeIn: function (duration) {
+            _steps.push({
+                name: "FadeIn",
+                duration: duration,
+                args: [],
+                execute: function (element) {
+                    element.style.transitionDuration =  `${duration}ms`;
+                    element.classList.remove('hide');
+                    element.classList.add('show');
                 }
             });
             return this;
