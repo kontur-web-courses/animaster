@@ -18,6 +18,12 @@ function addListeners() {
             const block = document.getElementById('scaleBlock');
             animaster().scale(block, 1000, 1.25);
         });
+
+    document.getElementById('reset')
+        .addEventListener('click', function () {
+            const block = document.getElementById('reset');
+            animaster().resetButton(block, 1000, 1.25);
+        });
 }
 
 function getTransform(translation, ratio) {
@@ -82,14 +88,19 @@ function animaster() {
             };
         },
         resetFadeIn: function (element){
-            element.style.show = null;
+            element.classList.remove("show");
+            element.style.transitionDuration = null;
         },
         resetFadeOut: function (element){
-            element.style.hide = null;
+            element.classList.remove("hide");
+            element.style.transitionDuration = null;
         },
         resetMoveAndScale: function (element){
             element.style.transform = null;
             element.style.transitionDuration = null;
+        },
+        resetButton: function (){
+
         }
     }
 }
