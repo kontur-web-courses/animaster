@@ -80,15 +80,45 @@ function animaster() {
             element.style.transitionDuration = `${duration}ms`;
             element.style.transform = getTransform(translation, null);
         },
-        fadeIn: function fadeIn(element, duration) {
+        fadeIn: function (element, duration) {
             element.style.transitionDuration =  `${duration}ms`;
             element.classList.remove('hide');
             element.classList.add('show');
         },
-        fadeOut: function fadeOut(element, duration) {
+        fadeOut: function (element, duration) {
             element.style.transitionDuration =  `${duration}ms`;
             element.classList.remove('show');
             element.classList.add('hide');
+        },
+        moveAndHide: function moveAndHide(element, duration) {
+            const movementDuration = 0.4 * duration;
+            const hidingDuration = 0.6 * duration;
+            this.move(element, movementDuration, {x: 100, y: 10});
+            this.fadeOut(element, hidingDuration);
+        },
+        showAndHide: function (element, duration) {
+            const segmentDuration = duration / 3;
+            this.fadeIn(element, segmentDuration);
+            setTimeout(this.fadeOut, segmentDuration, element, segmentDuration);
+        },
+        heartBeating: function (element, duration=500) {
+            const bigHeartScale = 1.4;
+            const smallHeartScale = 1.0;
+            let turn = 0;
+            const interval = setInterval(() => {
+                if (turn == 0){
+                    this.scale(element, duration, bigHeartScale);
+                }
+                else if (turn == 1){
+                    this.scale(element, duration, smallHeartScale);
+                }
+                turn = (turn + 1) % 2;
+            }, duration);
+            return {
+                stop: function(){
+                    clearInterval(interval);
+                }
+            };
         }
     }
 }
