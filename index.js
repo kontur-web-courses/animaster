@@ -34,7 +34,7 @@ function addListeners() {
     document.getElementById('moveAndHidePlay')
         .addEventListener('click', function () {
             const block = document.getElementById('moveAndHideBlock');
-            animaster().moveAndHide(block, 1000);
+            moveAndHideControl = animaster().moveAndHide(block, 1000);
         });
 
     document.getElementById('showAndHidePlay')
@@ -58,7 +58,8 @@ function addListeners() {
     document.getElementById('reset')
         .addEventListener('click', function () {
             const block = document.getElementById('reset');
-            animaster().resetButton(block, 1000, 1.25);
+            moveAndHideControl.stop();
+            moveAndHideControl = null;
         });
 }
 
@@ -94,11 +95,31 @@ function animaster() {
             element.classList.remove('show');
             element.classList.add('hide');
         },
-        moveAndHide: function moveAndHide(element, duration) {
+        moveAndHide: function(element, duration) {
             const movementDuration = 0.4 * duration;
             const hidingDuration = 0.6 * duration;
-            this.move(element, movementDuration, {x: 100, y: 10});
+
+            const originalTransform = element.style.transform;
+            const originalTransition = element.style.transition;
+            const hadHideClass = element.classList.contains('hide');
+
+            this.move(element, movementDuration, { x: 100, y: 10 });
             this.fadeOut(element, hidingDuration);
+
+            element.style.transition = `transform ${movementDuration}ms, opacity ${hidingDuration}ms`;
+
+            return {
+                stop: function() {
+                    element.style.transition = 'none';
+                    void element.offsetHeight;
+
+                    if (!hadHideClass) {
+                        element.classList.remove('hide');
+                    }
+                    element.style.transform = originalTransform || null;
+                    element.style.transition = originalTransition || null;
+                }
+            };
         },
         showAndHide: function (element, duration) {
             const segmentDuration = duration / 3;
