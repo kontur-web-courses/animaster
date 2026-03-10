@@ -50,6 +50,10 @@ function addListeners() {
             const block = document.getElementById('heartBeatingBlock');
             heartBeatingControl.stop();
             heartBeatingControl = null;
+    document.getElementById('reset')
+        .addEventListener('click', function () {
+            const block = document.getElementById('reset');
+            animaster().resetButton(block, 1000, 1.25);
         });
 }
 
@@ -113,6 +117,21 @@ function animaster() {
                     clearInterval(interval);
                 }
             };
+        },
+        resetFadeIn: function (element){
+            element.classList.remove("show");
+            element.style.transitionDuration = null;
+        },
+        resetFadeOut: function (element){
+            element.classList.remove("hide");
+            element.style.transitionDuration = null;
+        },
+        resetMoveAndScale: function (element){
+            element.style.transform = null;
+            element.style.transitionDuration = null;
+        },
+        resetButton: function (){
+
         }
     }
 }
