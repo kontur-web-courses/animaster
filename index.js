@@ -50,6 +50,7 @@ function addListeners() {
             const block = document.getElementById('heartBeatingBlock');
             heartBeatingControl.stop();
             heartBeatingControl = null;
+        });
     document.getElementById('reset')
         .addEventListener('click', function () {
             const block = document.getElementById('reset');
