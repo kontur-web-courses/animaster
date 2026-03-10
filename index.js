@@ -1,6 +1,7 @@
 addListeners();
 
 let heartBeatingControl = null;
+let moveAndHideControl = null;
 const _steps = [];
 
 function addListeners() {
@@ -132,11 +133,12 @@ function animaster() {
             this.addFadeIn(segmentDuration).play(element);
             setTimeout(this.fadeOut, segmentDuration, element, segmentDuration);
         },
-        heartBeating: function (element, duration=500) {
+        heartBeating: function (element, duration=500, cycled=true) {
             const bigHeartScale = 1.4;
             const smallHeartScale = 1.0;
             let turn = 0;
-            const interval = setInterval(() => {
+            if (cycled){
+                const interval = setInterval(() => {
                 if (turn === 0){
                     this.addScale(duration, bigHeartScale).play(element);
                 }
@@ -145,6 +147,7 @@ function animaster() {
                 }
                 turn = (turn + 1) % 2;
             }, duration);
+            }
             return {
                 stop: function(){
                     clearInterval(interval);
