@@ -25,6 +25,17 @@
     font-size: 12px;
     background: none;
     border: 1px solid #ccc;
+    cursor: pointer;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-left: 15px;
+}
+
+.button-group .button {
+    margin-left: 0;
 }
 
 .block {
@@ -43,6 +54,7 @@
 .hide {
     opacity: 0;
 }
+
 .show {
     opacity: 1;
 }
