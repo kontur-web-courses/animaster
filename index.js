@@ -80,6 +80,16 @@ function animaster() {
                     clearInterval(interval);
                 }
             };
+        },
+        resetFadeIn: function (element){
+            element.style.show = null;
+        },
+        resetFadeOut: function (element){
+            element.style.hide = null;
+        },
+        resetMoveAndScale: function (element){
+            element.style.transform = null;
+            element.style.transitionDuration = null;
         }
     }
 }
