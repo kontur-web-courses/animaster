@@ -1,6 +1,7 @@
 addListeners();
 
 let heartBeatingControl = null;
+const _steps = [];
 
 function addListeners() {
     document.getElementById('fadeInPlay')
@@ -12,7 +13,10 @@ function addListeners() {
     document.getElementById('movePlay')
         .addEventListener('click', function () {
             const block = document.getElementById('moveBlock');
-            animaster().move(block, 1000, {x: 100, y: 10});
+            //animaster().move(block, 1000, {x: 100, y: 10});
+            animaster()
+                .addMove(1000, {x: 100, y: 10})
+                .play(block);
         });
 
     document.getElementById('scalePlay')
@@ -71,6 +75,7 @@ function getTransform(translation, ratio) {
 
 function animaster() {
     return {
+        _steps: [],
         scale: function (element, duration, ratio) {
             element.style.transitionDuration =  `${duration}ms`;
             element.style.transform = getTransform(null, ratio);
@@ -105,10 +110,10 @@ function animaster() {
             const smallHeartScale = 1.0;
             let turn = 0;
             const interval = setInterval(() => {
-                if (turn == 0){
+                if (turn === 0){
                     this.scale(element, duration, bigHeartScale);
                 }
-                else if (turn == 1){
+                else if (turn === 1){
                     this.scale(element, duration, smallHeartScale);
                 }
                 turn = (turn + 1) % 2;
@@ -133,6 +138,24 @@ function animaster() {
         },
         resetButton: function (){
 
+        },
+        addMove: function (duration, translation) {
+            _steps.push({
+                name: "Move",
+                duration: duration,
+                args: [translation],
+                execute: function (element) {
+                    element.style.transitionDuration = `${duration}ms`;
+                    element.style.transform = getTransform(translation, null);
+                    //this.move(element, duration, this.args[0]);
+                }
+            });
+            return this;
+        },
+        play: function (element) {
+            while(_steps.length > 0){
+                _steps.pop().execute(element);
+            }
         }
     }
 }
