@@ -1,56 +1,140 @@
 addListeners();
 
-function addListeners() {
-    document.getElementById('fadeInPlay')
-        .addEventListener('click', function () {
-            const block = document.getElementById('fadeInBlock');
-            fadeIn(block, 5000);
-        });
+function animaster() {
+    function resetFadeIn(element) {
+        element.style.transitionDuration = null;
+        element.classList.add('hide');
+        element.classList.remove('show');
+    }
 
-    document.getElementById('movePlay')
-        .addEventListener('click', function () {
-            const block = document.getElementById('moveBlock');
-            move(block, 1000, {x: 100, y: 10});
-        });
+    function resetFadeOut(element) {
+        element.style.transitionDuration = null;
+        element.classList.add('show');
+        element.classList.remove('hide');
+    }
 
-    document.getElementById('scalePlay')
-        .addEventListener('click', function () {
-            const block = document.getElementById('scaleBlock');
-            scale(block, 1000, 1.25);
-        });
-}
+    function resetMoveAndScale(element) {
+        element.style.transitionDuration = null;
+        element.style.transform = null;
+    }
 
-/**
- * Блок плавно появляется из прозрачного.
- * @param element — HTMLElement, который надо анимировать
- * @param duration — Продолжительность анимации в миллисекундах
- */
-function fadeIn(element, duration) {
-    element.style.transitionDuration =  `${duration}ms`;
-    element.classList.remove('hide');
-    element.classList.add('show');
-}
+    return {
+        _steps: [],
 
-/**
- * Функция, передвигающая элемент
- * @param element — HTMLElement, который надо анимировать
- * @param duration — Продолжительность анимации в миллисекундах
- * @param translation — объект с полями x и y, обозначающими смещение блока
- */
-function move(element, duration, translation) {
-    element.style.transitionDuration = `${duration}ms`;
-    element.style.transform = getTransform(translation, null);
-}
+        addMove(duration, translation) {
+            this._steps.push({
+                name: 'move',
+                duration: duration,
+                params: translation
+            });
+            return this;
+        },
 
-/**
- * Функция, увеличивающая/уменьшающая элемент
- * @param element — HTMLElement, который надо анимировать
- * @param duration — Продолжительность анимации в миллисекундах
- * @param ratio — во сколько раз увеличить/уменьшить. Чтобы уменьшить, нужно передать значение меньше 1
- */
-function scale(element, duration, ratio) {
-    element.style.transitionDuration =  `${duration}ms`;
-    element.style.transform = getTransform(null, ratio);
+        play(element) {
+            let delay = 0;
+            for (let step of this._steps) {
+                setTimeout(() => {
+                    this[step.name](element, step.duration, step.params);
+                }, delay);
+                delay += step.duration;
+            }
+        },
+        
+        /**
+         * Блок плавно появляется из прозрачного.
+         * @param {HTMLElement} element — HTMLElement, который надо анимировать
+         * @param {number} duration — Продолжительность анимации в миллисекундах
+         */
+        fadeIn(element, duration) {
+            element.style.transitionDuration = `${duration}ms`;
+            element.classList.remove('hide');
+            element.classList.add('show');
+            return {
+                stop() {
+                    resetFadeIn(element);
+                }
+            };
+        },
+
+        fadeOut(element, duration) {
+            element.style.transitionDuration = `${duration}ms`;
+            element.classList.remove('show');
+            element.classList.add('hide');
+            return {
+                stop() {
+                    resetFadeOut(element);
+                }
+            };
+        },
+
+        move(element, duration, translation) {
+            element.style.transitionDuration = `${duration}ms`;
+            element.style.transform = getTransform(translation, null);
+            return {
+                stop() {
+                    resetMoveAndScale(element);
+                }
+            };
+        },
+
+        scale(element, duration, ratio) {
+            element.style.transitionDuration = `${duration}ms`;
+            element.style.transform = getTransform(null, ratio);
+            return {
+                stop() {
+                    resetMoveAndScale(element);
+                }
+            };
+        },
+
+        moveAndHide(element, duration, translation) {
+            const movePart = (duration * 2) / 5;
+            this.move(element, movePart, translation);
+            const timeout = setTimeout(() => {
+                this.fadeOut(element, (duration * 3) / 5);
+            }, movePart);
+
+            return {
+                stop() {
+                    clearTimeout(timeout);
+                    resetMoveAndScale(element);
+                    resetFadeOut(element);
+                }
+            };
+        },
+
+        showAndHide(element, duration) {
+            const part = duration / 3;
+            this.fadeIn(element, part);
+            const timeout = setTimeout(() => {
+                this.fadeOut(element, part);
+            }, part * 2);
+
+            return {
+                stop() {
+                    clearTimeout(timeout);
+                    resetFadeIn(element);
+                }
+            };
+        },
+
+        heartBeating(element) {
+            const beat = () => {
+                this.scale(element, 500, 1.4);
+                setTimeout(() => {
+                    this.scale(element, 500, 1);
+                }, 500);
+            };
+            beat();
+            const intervalId = setInterval(beat, 1000);
+
+            return {
+                stop() {
+                    clearInterval(intervalId);
+                }
+            };
+        }
+    };
 }
 
 function getTransform(translation, ratio) {
@@ -62,4 +146,45 @@ function getTransform(translation, ratio) {
         result.push(`scale(${ratio})`);
     }
     return result.join(' ');
+}
+
+function addListeners() {
+    const master = animaster();
+    const activeAnimations = new Map();
+
+    function setupAnimation(name, blockId, playId, stopId, action) {
+        document.getElementById(playId).addEventListener('click', () => {
+            const block = document.getElementById(blockId);
+            const control = action(block);
+            activeAnimations.set(name, control);
+        });
+
+        document.getElementById(stopId).addEventListener('click', () => {
+            const control = activeAnimations.get(name);
+            if (control) {
+                control.stop();
+            }
+        });
+    }
+
+    setupAnimation('fadeIn', 'fadeInBlock', 'fadeInPlay', 'fadeInStop', (block) => 
+        master.fadeIn(block, 5000));
+
+    setupAnimation('fadeOut', 'fadeOutBlock', 'fadeOutPlay', 'fadeOutStop', (block) => 
+        master.fadeOut(block, 5000));
+
+    setupAnimation('move', 'moveBlock', 'movePlay', 'moveStop', (block) => 
+        master.move(block, 1000, {x: 100, y: 10}));
+
+    setupAnimation('scale', 'scaleBlock', 'scalePlay', 'scaleStop', (block) => 
+        master.scale(block, 1000, 1.25));
+
+    setupAnimation('moveAndHide', 'moveAndHideBlock', 'moveAndHidePlay', 'moveAndHideStop', (block) => 
+        master.moveAndHide(block, 5000, {x: 100, y: 10}));
+
+    setupAnimation('showAndHide', 'showAndHideBlock', 'showAndHidePlay', 'showAndHideStop', (block) => 
+        master.showAndHide(block, 5000));
+
+    setupAnimation('heartBeating', 'heartBeatingBlock', 'heartBeatingPlay', 'heartBeatingStop', (block) => 
+        master.heartBeating(block));
 }
